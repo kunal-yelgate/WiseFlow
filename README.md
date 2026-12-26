@@ -97,3 +97,41 @@ npm run lint:web
 npm run typecheck:web
 npm run build:web
 ```
+
+## Phase 0 baseline
+
+The repository baseline and hardware constraints are recorded in
+[`docs/decisions/0001-baseline.md`](docs/decisions/0001-baseline.md).
+
+Baseline notes:
+
+- Python is 3.13.7, with Node.js 22.23.1 and npm 10.9.8.
+- Docker 29.10.1 and Docker Compose 5.8.1 are installed, but Docker Desktop was not
+  running during baseline verification.
+- The development machine has 6 GB RAM, AMD Radeon integrated graphics, and no NVIDIA
+  GPU detected. Run Docker services and local AI workloads conservatively.
+- Keep at least one workspace free on C:; Docker and local model caches can consume
+  substantial disk space.
+- The Python tests and Ruff lint pass; formatting and mypy need baseline follow-up.
+- The Next.js production build and post-build TypeScript check pass. The web ESLint
+  command currently scans generated `.next` output and needs a Phase 1 ignore update.
+
+## Phase 2 local infrastructure
+
+Start the local persistence and queue services:
+
+```powershell
+docker compose up -d postgres redis qdrant
+docker compose ps
+```
+
+PostgreSQL, Redis, and Qdrant use named Docker volumes. Data remains after a normal
+container restart. Stop services with `docker compose stop postgres redis qdrant`.
+Do not use `docker compose down -v` unless all local development data is intentionally
+to be destroyed.
+
+The API readiness endpoint can verify all configured dependencies:
+
+```powershell
+curl http://127.0.0.1:8000/api/v1/ready
+```
