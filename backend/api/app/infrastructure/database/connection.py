@@ -8,7 +8,10 @@ from sqlalchemy.orm import Session, sessionmaker
 
 
 def create_database_engine(database_url: str) -> Engine:
-    return create_engine(database_url, pool_pre_ping=True)
+    url = make_url(database_url)
+    if url.drivername == "postgresql":
+        url = url.set(drivername="postgresql+psycopg")
+    return create_engine(url, pool_pre_ping=True)
 
 
 def validate_database_url(database_url: str) -> None:

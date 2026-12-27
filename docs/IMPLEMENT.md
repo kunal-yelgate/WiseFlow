@@ -40,7 +40,9 @@ Summarize completion and propose the next smallest task. Do not automatically co
 - Database: migrations, indexes for actual query patterns, foreign keys and tenant scope.
 - APIs: versioned routes, pagination, consistent error schema.
 - Tests: unit tests for pure logic; integration tests for database/vector/provider boundaries.
-- Config: validated environment settings; `.env.example` only contains placeholders.
+- Config: validated environment settings; `.env.example` contains local placeholders and
+  `.env.cloud.example` contains managed-service placeholders. `.env` and real credentials
+  must remain outside source control.
 - Naming: use domain names such as `DocumentVersion`, `DocumentElement`, `Chunk`, `RetrievalRun`.
 
 ## 4. Suggested implementation boundaries

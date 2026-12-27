@@ -29,6 +29,16 @@ class Settings(BaseSettings):
     s3_bucket_name: str = "wiseflow"
     s3_access_key_id: str = "wiseflow-local"
     s3_secret_access_key: str = "replace-for-local-development"
+    llm_provider: str = "local"
+    gemini_api_key: str = ""
+    gemini_model: str = ""
+    groq_api_key: str = ""
+    groq_model: str = ""
+    ollama_base_url: str = "http://127.0.0.1:11434"
+    ollama_model: str = ""
+    embedding_model: str = "intfloat/multilingual-e5-small"
+    embedding_revision: str = ""
+    embedding_dimensions: int = 384
 
     @property
     def cors_origin_list(self) -> list[str]:

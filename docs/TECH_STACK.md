@@ -8,14 +8,16 @@
 | API | Python + FastAPI | AI/document ecosystem |
 | Validation | Pydantic | API and settings contracts |
 | ORM/migrations | SQLAlchemy + Alembic | Relational persistence |
-| Database | PostgreSQL | Metadata, chat, FTS |
-| Vector DB | Qdrant local | Dense vector search |
-| Queue | Redis + worker queue | Add only for async jobs |
+| Database | PostgreSQL (Neon hosted; Compose local) | Metadata, chat, FTS |
+| Vector DB | Qdrant Cloud (Compose local) | Dense vector search |
+| Queue | Redis (Upstash hosted; Compose local) | Add only for async jobs |
+| Object storage | Backblaze B2 S3-compatible API (MinIO Compose local) | Private document and artifact storage |
 | PDF parsing | PyMuPDF + Unstructured selectively | Compare extraction quality |
 | OCR | Tesseract | Local scanned-page OCR |
 | Audio later | faster-whisper | Local transcription; benchmark hardware |
 | Tests | Pytest + frontend test runner | Regression protection |
-| Local environment | Docker Compose | Reproducible services |
+| Local environment | Managed Neon, Upstash, Qdrant Cloud and Backblaze B2; Docker Compose remains optional | Avoid starting local service containers |
+| Neon tooling | `@neon/config` + `@neon/env` | Managed Neon configuration and environment integration |
 
 ## 2. Embeddings
 Baseline candidate: `intfloat/multilingual-e5-small` (384 dimensions). Follow its model-card query/passage prefix requirements. Verify license and current model revision before distribution.
@@ -32,7 +34,7 @@ Rules:
 ## 3. LLM providers
 Create a provider interface with adapters for Gemini and Groq. Keep provider model IDs in configuration, not business logic. Provider quotas, free tiers, model availability, privacy and retention terms change; verify current official documentation before use.
 
-Optional local adapter: Ollama or another compatible local runtime. Benchmark latency and memory; do not assume local CPU inference will be fast.
+Optional local adapter: Ollama or another compatible local runtime. Benchmark latency and memory; do not assume local CPU inference will be fast. Gemini configuration is present, but its adapter is not implemented yet.
 
 ## 4. Zero-cost development rule
 Core development should work locally without a paid API:

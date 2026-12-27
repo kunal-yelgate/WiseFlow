@@ -38,10 +38,10 @@ wiseflow/
 
 - Python 3.11 or newer
 - Node.js 20 or newer
-- Docker with Docker Compose
 - npm 10 or newer
+- Docker with Docker Compose (only for local infrastructure)
 
-## Setup
+## Local setup
 
 ```powershell
 Copy-Item .env.example .env
@@ -51,6 +51,35 @@ python -m pip install -e ".[dev]"
 npm install
 docker compose up -d postgres redis qdrant minio
 ```
+
+## Cloud-backed development
+
+The API can use managed services instead of starting infrastructure containers:
+
+- Neon for PostgreSQL
+- Upstash for Redis
+- Qdrant Cloud for vector search
+- Backblaze B2 for private object storage
+- Gemini configuration for the planned LLM integration
+
+Create the databases, Qdrant cluster, and private B2 bucket in their provider
+dashboards. Copy `.env.cloud.example` to `.env` on a fresh checkout, then replace all
+placeholder values with the connection details from those dashboards. If `.env` already
+exists, merge the cloud values into it rather than overwriting it. Keep `.env` private
+and never commit real credentials.
+
+Use Neon's PostgreSQL connection string with SSL enabled, changing its scheme to
+`postgresql+psycopg://` for this project's driver; use Upstash's TLS connection URL
+(`rediss://`), the exact Qdrant Cloud cluster URL and API key, and B2's S3 endpoint,
+region, bucket, and application key. Start the API and web app as usual; no Docker
+services are needed when all four managed service URLs are configured.
+
+Backblaze states that B2 signup does not require a credit card. Review
+[B2 pricing](https://www.backblaze.com/cloud-storage/pricing) and each provider's current
+terms before uploading data. WiseFlow is intended for legal documents, so do not submit
+confidential documents to Gemini or any other hosted model until you have reviewed its
+data-use and privacy terms. The Gemini API adapter and document-generation features are
+not implemented yet.
 
 ## Run
 
@@ -63,20 +92,22 @@ The API uses `http://127.0.0.1:8000`; the web app uses `http://localhost:3000`.
 
 ## Environment variables
 
-Copy `.env.example` to `.env`. Required local infrastructure variables are:
+Copy `.env.example` for local services or use `.env.cloud.example` for managed services.
+The relevant variables are:
 
 | Variable | Purpose |
 |---|---|
 | `APP_ENV`, `APP_NAME`, `DEBUG` | Application metadata and runtime mode |
 | `API_HOST`, `API_PORT`, `CORS_ORIGINS` | API binding and browser access |
-| `DATABASE_URL` | PostgreSQL SQLAlchemy connection |
-| `REDIS_URL` | Redis queue/cache connection |
-| `QDRANT_URL`, `QDRANT_API_KEY` | Qdrant connection |
-| `S3_ENDPOINT_URL`, `S3_REGION`, `S3_BUCKET_NAME` | Object storage connection |
+| `DATABASE_URL` | PostgreSQL SQLAlchemy connection (local or Neon) |
+| `REDIS_URL` | Redis queue/cache connection (local or Upstash) |
+| `QDRANT_URL`, `QDRANT_API_KEY` | Qdrant connection (local or Qdrant Cloud) |
+| `S3_ENDPOINT_URL`, `S3_REGION`, `S3_BUCKET_NAME` | Object storage connection (local or B2) |
 | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Object storage credentials |
 | `NEXT_PUBLIC_API_BASE_URL` | Browser-visible API base URL |
+| `DATABASE_URL_UNPOOLED` | Optional direct Neon PostgreSQL URL for migrations or operations that do not need pooling |
 
-Hosted provider variables are optional until provider adapters are implemented:
+LLM and embedding configuration:
 
 - `LLM_PROVIDER`
 - `GEMINI_API_KEY`, `GEMINI_MODEL`
@@ -85,6 +116,15 @@ Hosted provider variables are optional until provider adapters are implemented:
 - `EMBEDDING_MODEL`, `EMBEDDING_REVISION`, `EMBEDDING_DIMENSIONS`
 
 Never commit `.env` or real credentials.
+
+## Neon tooling
+
+The root JavaScript dependencies include `@neon/config` and `@neon/env`, and
+[`neon.ts`](neon.ts) defines the repository's Neon configuration. Neon CLI tooling may
+also populate branch metadata such as `NEON_BRANCH`, `NEON_BRANCH_ID`, and
+`NEON_FUNCTION_HOST_SUFFIX`; these are ignored by the Python settings model unless an
+application explicitly reads them. Keep `DATABASE_URL_UNPOOLED` and any Neon metadata
+out of source control when they contain environment-specific values.
 
 ## Verification
 
@@ -116,7 +156,7 @@ Baseline notes:
 - The Next.js production build and post-build TypeScript check pass. The web ESLint
   command currently scans generated `.next` output and needs a Phase 1 ignore update.
 
-## Phase 2 local infrastructure
+## Phase 2 local infrastructure (optional)
 
 Start the local persistence and queue services:
 

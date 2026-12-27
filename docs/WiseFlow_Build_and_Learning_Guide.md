@@ -220,9 +220,10 @@ Use stable, supported versions and pin dependencies. Do not install every librar
 | Validation | Pydantic | Typed API contracts |
 | ORM | SQLAlchemy | Relational persistence |
 | Migrations | Alembic | Reproducible schema changes |
-| Database | PostgreSQL | Relational metadata and full-text search |
-| Vector DB | Qdrant local | Dense vector retrieval |
-| Queue | Redis + Celery or a simpler worker queue | Long-running jobs |
+| Database | PostgreSQL (Neon hosted; Docker Compose local) | Relational metadata and full-text search |
+| Vector DB | Qdrant Cloud or Docker Compose local | Dense vector retrieval |
+| Queue | Redis/Upstash or a simpler worker queue | Long-running jobs |
+| Object storage | Backblaze B2 or local MinIO | Private document and artifact storage |
 | Parsing | Unstructured, selected PyMuPDF utilities | Structured extraction |
 | OCR | Tesseract | Local OCR |
 | Audio | faster-whisper, optional phase | Local transcription |
@@ -230,7 +231,8 @@ Use stable, supported versions and pin dependencies. Do not install every librar
 | LLM | Gemini or Groq adapter, quota-aware | Free-tier experimentation |
 | Evaluation | Custom gold dataset + RAGAS/other metrics | Repeatable evaluation |
 | Tests | Pytest + frontend test tooling | Regression protection |
-| Local services | Docker Compose | Reproducible development |
+| Local/hosted services | Neon, Upstash, Qdrant Cloud, Backblaze B2; Docker Compose remains optional | Managed or reproducible development |
+| Neon tooling | `@neon/config` + `@neon/env` | Managed Neon configuration and environment integration |
 
 ### 5.1 Model selection rules
 

@@ -59,9 +59,14 @@ flowchart TD
 9. API persists the retrieval trace, message and citations before returning the response.
 
 ## 6. Deployment direction
-**Local development:** Docker Compose for PostgreSQL/Qdrant/Redis; API and worker run locally; web runs with the frontend dev server; embeddings and OCR run locally.
+**Cloud-backed development:** API and web run locally while Neon provides PostgreSQL, Upstash provides Redis, Qdrant Cloud provides vector search, and Backblaze B2 provides private object storage through its S3-compatible API. Docker Compose remains available for local/offline development.
 
-**Hybrid deployment:** keep confidential file storage, parsing, embeddings and databases in a controlled environment. Use a hosted LLM only when the workspace's data policy permits it. Provider adapters allow local inference to replace hosted inference.
+**Hybrid deployment:** keep confidential file storage, parsing, embeddings and databases in a controlled environment. Use a hosted LLM only when the workspace's data policy permits it. Provider adapters allow local inference to replace hosted inference. Gemini settings are configured, but its generation adapter is not implemented yet.
+
+Neon environment metadata may be provided by the Neon CLI or its JavaScript tooling.
+The API's Pydantic settings use `DATABASE_URL` as the application connection and treat
+unknown environment variables as extra configuration that is ignored. `DATABASE_URL_UNPOOLED`
+is optional and can be reserved for migrations or operations that should bypass pooling.
 
 Do not promise a zero-cost production deployment. Free-tier quotas, storage, sleeping behavior, concurrency and terms change. Verify current provider and host terms before deployment.
 

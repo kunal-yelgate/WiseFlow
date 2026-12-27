@@ -327,9 +327,9 @@ flowchart TD
 9. API persists the retrieval trace, message and citations before returning the response.
 
 ## 6. Deployment direction
-**Local development:** Docker Compose for PostgreSQL/Qdrant/Redis; API and worker run locally; web runs with the frontend dev server; embeddings and OCR run locally.
+**Cloud-backed development:** API and web run locally while Neon provides PostgreSQL, Upstash provides Redis, Qdrant Cloud provides vector search, and Backblaze B2 provides private object storage through its S3-compatible API. Docker Compose remains available for local/offline development.
 
-**Hybrid deployment:** keep confidential file storage, parsing, embeddings and databases in a controlled environment. Use a hosted LLM only when the workspace's data policy permits it. Provider adapters allow local inference to replace hosted inference.
+**Hybrid deployment:** keep confidential file storage, parsing, embeddings and databases in a controlled environment. Use a hosted LLM only when the workspace's data policy permits it. Provider adapters allow local inference to replace hosted inference. Gemini settings are configured, but its generation adapter is not implemented yet.
 
 Do not promise a zero-cost production deployment. Free-tier quotas, storage, sleeping behavior, concurrency and terms change. Verify current provider and host terms before deployment.
 
@@ -804,14 +804,15 @@ Use a deletion job with retry and verification. Do not report deletion complete 
 | API | Python + FastAPI | AI/document ecosystem |
 | Validation | Pydantic | API and settings contracts |
 | ORM/migrations | SQLAlchemy + Alembic | Relational persistence |
-| Database | PostgreSQL | Metadata, chat, FTS |
-| Vector DB | Qdrant local | Dense vector search |
-| Queue | Redis + worker queue | Add only for async jobs |
+| Database | PostgreSQL (Neon hosted; Compose local) | Metadata, chat, FTS |
+| Vector DB | Qdrant Cloud (Compose local) | Dense vector search |
+| Queue | Redis (Upstash hosted; Compose local) | Add only for async jobs |
+| Object storage | Backblaze B2 (MinIO Compose local) | Private document and artifact storage |
 | PDF parsing | PyMuPDF + Unstructured selectively | Compare extraction quality |
 | OCR | Tesseract | Local scanned-page OCR |
 | Audio later | faster-whisper | Local transcription; benchmark hardware |
 | Tests | Pytest + frontend test runner | Regression protection |
-| Local environment | Docker Compose | Reproducible services |
+| Local environment | Managed Neon, Upstash, Qdrant Cloud and Backblaze B2; Docker Compose remains optional | Managed or reproducible development |
 
 ## 2. Embeddings
 Baseline candidate: `intfloat/multilingual-e5-small` (384 dimensions). Follow its model-card query/passage prefix requirements. Verify license and current model revision before distribution.

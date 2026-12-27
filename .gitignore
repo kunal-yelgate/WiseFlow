@@ -64,3 +64,4 @@ model_cache/
 # Logs may contain sensitive document or request data.
 *.log
 .DS_Store
+.neon
