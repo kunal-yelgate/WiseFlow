@@ -18,6 +18,7 @@ def test_settings_defaults_and_cors() -> None:
 def test_settings_accept_cloud_service_configuration() -> None:
     settings = Settings(
         database_url="postgresql+psycopg://user:pass@neon.example/db?sslmode=require",
+        database_url_unpooled="postgresql://migration:pass@neon.example/db?sslmode=require",
         redis_url="rediss://default:token@upstash.example:6379",
         qdrant_url="https://cluster.qdrant.example",
         qdrant_api_key="qdrant-token",
@@ -32,6 +33,8 @@ def test_settings_accept_cloud_service_configuration() -> None:
     )
 
     assert settings.database_url.endswith("sslmode=require")
+    assert settings.database_url_unpooled is not None
+    assert settings.database_url_unpooled.startswith("postgresql://")
     assert settings.redis_url.startswith("rediss://")
     assert settings.qdrant_api_key == "qdrant-token"
     assert settings.s3_region == "us-west-004"

@@ -1,10 +1,12 @@
 from logging.config import fileConfig
 
 from alembic import context
-from sqlalchemy import engine_from_config, pool
+from sqlalchemy import Connection, create_engine
+from sqlalchemy.pool import NullPool
 
 from backend.api.app.core.config import get_settings
-from backend.api.app.infrastructure.database.base import Base
+from backend.api.app.infrastructure.database.connection import normalize_database_url
+from backend.api.app.models import Base
 
 config = context.config
 if config.config_file_name is not None:
@@ -12,12 +14,14 @@ if config.config_file_name is not None:
 
 target_metadata = Base.metadata
 settings = get_settings()
-config.set_main_option("sqlalchemy.url", settings.database_url)
+migration_url = normalize_database_url(
+    config.attributes.get("database_url") or settings.database_url_unpooled or settings.database_url
+)
 
 
 def run_migrations_offline() -> None:
     context.configure(
-        url=settings.database_url,
+        url=migration_url,
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
@@ -27,15 +31,23 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
-    connectable = engine_from_config(
-        config.get_section(config.config_ini_section, {}),
-        prefix="sqlalchemy.",
-        poolclass=pool.NullPool,
-    )
-    with connectable.connect() as connection:
-        context.configure(connection=connection, target_metadata=target_metadata)
-        with context.begin_transaction():
-            context.run_migrations()
+    supplied_connection: Connection | None = config.attributes.get("connection")
+    if supplied_connection is not None:
+        _run_with_connection(supplied_connection)
+        return
+
+    connectable = create_engine(migration_url, poolclass=NullPool)
+    try:
+        with connectable.connect() as connection:
+            _run_with_connection(connection)
+    finally:
+        connectable.dispose()
+
+
+def _run_with_connection(connection: Connection) -> None:
+    context.configure(connection=connection, target_metadata=target_metadata)
+    with context.begin_transaction():
+        context.run_migrations()
 
 
 if context.is_offline_mode():

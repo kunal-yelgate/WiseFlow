@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     api_port: int = 8000
     cors_origins: str = "http://localhost:3000"
     database_url: str = "postgresql+psycopg://wiseflow:wiseflow-local-only@127.0.0.1:5432/wiseflow"
+    database_url_unpooled: str | None = None
     redis_url: str = "redis://127.0.0.1:6379/0"
     qdrant_url: str = "http://127.0.0.1:6333"
     qdrant_api_key: str = ""

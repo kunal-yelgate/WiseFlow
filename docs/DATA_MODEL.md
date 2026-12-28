@@ -73,3 +73,17 @@ Do not store confidential full text in payload without a justified performance r
 - A new embedding model requires a new index/collection or explicit migration.
 - Deletion must remove original files, derived assets, relational records and vector points according to retention policy.
 - Audit deletion and permission changes.
+
+## 7. Phase 3 schema status
+The initial relational migration creates `users`, `workspaces`, `workspace_members`,
+`documents`, and `document_versions`. It includes workspace scoping, unique per-document
+version numbering, object-storage keys, and database checks for roles, version status, titles,
+sizes, and positive version numbers. The migration stores object metadata only; file
+bytes stay in the configured private S3-compatible bucket.
+
+Neon PostgreSQL is the cloud target for these migrations. `DATABASE_URL` is used by the
+running application, while Alembic prefers `DATABASE_URL_UNPOOLED` when present so
+migrations use a direct PostgreSQL connection. Qdrant collections and object bucket
+operations are not part of this phase; their existing clients remain separate
+infrastructure boundaries. Migration `20261228_0002` has been applied to the
+configured Neon branch and verified.

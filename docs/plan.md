@@ -20,7 +20,7 @@ Create API and web skeletons, linting, formatting, environment template and heal
 Add PostgreSQL, Qdrant and Redis (only if the selected job queue needs it) through Docker Compose.
 **Gate:** health checks pass and development data persists after restart.
 
-## Phase 3 — Database and migrations
+## Phase 3 — Database and migrations (complete)
 Create SQLAlchemy models, Alembic migrations and repository/service boundaries.
 **Gate:** migrations work from an empty database; rollback is documented.
 

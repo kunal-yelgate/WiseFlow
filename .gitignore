@@ -53,6 +53,8 @@ storage/
 uploads/
 local_uploads/
 models/
+!backend/api/app/models/
+!backend/api/app/models/**
 model_cache/
 *.sqlite
 *.sqlite3

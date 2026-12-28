@@ -12,9 +12,13 @@ This repository currently contains the monorepo foundation:
 - PostgreSQL, Redis, Qdrant, and MinIO Compose services
 - Infrastructure client factories
 - Alembic migration setup
+- Initial relational catalog models and workspace-scoped persistence service
 - Python and frontend test/lint/type-check commands
 
 Document ingestion, retrieval, chat, and evaluation workflows are planned and not implemented yet.
+Phase 3 now provides the initial relational catalog schema and workspace-scoped
+document repository/service boundary. Migration `20261228_0002` is applied to the
+configured Neon database.
 
 ## Project layout
 
@@ -175,3 +179,22 @@ The API readiness endpoint can verify all configured dependencies:
 ```powershell
 curl http://127.0.0.1:8000/api/v1/ready
 ```
+
+## Phase 3 database schema
+
+The initial migration creates the account, workspace-membership, document, and
+document-version tables. Apply or roll back one migration from the repository
+root with:
+
+```powershell
+python -m alembic -c backend/api/alembic.ini upgrade head
+python -m alembic -c backend/api/alembic.ini downgrade -1
+```
+
+Alembic prefers `DATABASE_URL_UNPOOLED` for migrations when configured; the API keeps
+using `DATABASE_URL`. Set these in the ignored `.env` file. Migration `20261228_0002`
+has been applied to the configured Neon branch and verified against its schema. The
+migration also passed empty-database upgrade, schema-parity, and rollback tests on
+SQLite. Review the selected Neon branch and take any required backup before applying
+future schema changes to a shared database. Vector collection setup and object upload
+operations are deferred to their respective roadmap phases.
