@@ -14,6 +14,39 @@ class ApplicationError(Exception):
         self.status_code = status_code
 
 
+class AuthenticationError(ApplicationError):
+    def __init__(self, message: str = "Authentication required") -> None:
+        super().__init__("UNAUTHENTICATED", message, status_code=401)
+
+
+class AuthenticationConfigurationError(ApplicationError):
+    def __init__(self) -> None:
+        super().__init__(
+            "AUTHENTICATION_UNAVAILABLE",
+            "Authentication is not configured on this server",
+            status_code=503,
+        )
+
+
+class AuthorizationError(ApplicationError):
+    def __init__(self, message: str = "Workspace access denied") -> None:
+        super().__init__("FORBIDDEN", message, status_code=403)
+
+
+class ResourceNotFoundError(ApplicationError):
+    def __init__(self, resource: str = "Resource") -> None:
+        super().__init__("NOT_FOUND", f"{resource} not found", status_code=404)
+
+
+class IdentityConflictError(ApplicationError):
+    def __init__(self) -> None:
+        super().__init__(
+            "ACCOUNT_ALREADY_EXISTS",
+            "An account with this email already exists",
+            status_code=409,
+        )
+
+
 async def application_error_handler(
     request: Request,
     exc: Exception,

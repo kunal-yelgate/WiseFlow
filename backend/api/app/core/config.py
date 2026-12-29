@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -40,6 +41,10 @@ class Settings(BaseSettings):
     embedding_model: str = "intfloat/multilingual-e5-small"
     embedding_revision: str = ""
     embedding_dimensions: int = 384
+    auth_jwt_secret: str = ""
+    auth_jwt_issuer: str = "wiseflow"
+    auth_jwt_audience: str = "wiseflow-api"
+    auth_jwt_access_token_minutes: int = Field(default=60, ge=1, le=1440)
 
     @property
     def cors_origin_list(self) -> list[str]:

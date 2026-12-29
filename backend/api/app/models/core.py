@@ -9,6 +9,7 @@ from sqlalchemy import (
     BigInteger,
     CheckConstraint,
     DateTime,
+    Index,
     ForeignKey,
     Integer,
     String,
@@ -26,11 +27,25 @@ class User(Base):
 
     id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
     email: Mapped[str] = mapped_column(String(320), unique=True)
+    auth_provider: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="jwt", server_default="jwt"
+    )
+    auth_subject: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    password_hash: Mapped[str | None] = mapped_column(String(512), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
+    )
+
+    __table_args__ = (
+        Index("uq_users_email_lower", func.lower(email), unique=True),
+        UniqueConstraint(
+            "auth_provider",
+            "auth_subject",
+            name="uq_users_auth_provider_subject",
+        ),
     )
 
     memberships: Mapped[list[WorkspaceMember]] = relationship(back_populates="user")
