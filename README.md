@@ -17,7 +17,7 @@ This repository currently contains the monorepo foundation:
 
 Document ingestion, retrieval, chat, and evaluation workflows are planned and not implemented yet.
 Phase 3 now provides the initial relational catalog schema and workspace-scoped
-document repository/service boundary. Migration `20261228_0002` is applied to the
+document repository/service boundary. Migration is applied to the
 configured Neon database.
 
 ## Project layout
