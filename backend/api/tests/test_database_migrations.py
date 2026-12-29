@@ -41,6 +41,8 @@ def test_empty_database_migrates_and_document_catalog_is_workspace_scoped(
                 "documents",
                 "document_versions",
             }.issubset(inspect(connection).get_table_names())
+            user_columns = {column["name"] for column in inspect(connection).get_columns("users")}
+            assert {"auth_provider", "auth_subject", "password_hash"}.issubset(user_columns)
             current_version_foreign_keys = inspect(connection).get_foreign_keys("documents")
             assert any(
                 foreign_key["name"] == "fk_documents_current_version_id_document_versions"

@@ -4,6 +4,9 @@ All routes are under `/api/v1`. Exact request/response schemas should be defined
 
 | Method | Route | Purpose |
 |---|---|---|
+| POST | `/auth/register` | Register with email/password and return an access token |
+| POST | `/auth/login` | Verify credentials and return an access token |
+| GET | `/auth/me` | Return the authenticated account |
 | POST | `/workspaces` | Create workspace |
 | GET | `/workspaces` | List user's workspaces |
 | POST | `/workspaces/{workspace_id}/documents` | Upload document |

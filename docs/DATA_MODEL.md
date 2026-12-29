@@ -87,3 +87,15 @@ migrations use a direct PostgreSQL connection. Qdrant collections and object buc
 operations are not part of this phase; their existing clients remain separate
 infrastructure boundaries. Migration `20261228_0002` has been applied to the
 configured Neon branch and verified.
+
+## 8. Phase 4 identity status
+
+Migration `20261229_0003` adds provider/subject identity fields to `users`;
+`20261229_0004` adds a nullable Argon2 password hash for local accounts. Registration
+and login issue short-lived HS256 bearer tokens using `AUTH_JWT_SECRET`,
+`AUTH_JWT_ISSUER`, and `AUTH_JWT_AUDIENCE`. Passwords are never stored as plaintext.
+Workspace membership remains the object-level authorization boundary. Owner/admin
+roles may create documents; owner/admin/member roles may read workspace resources.
+Cross-workspace membership checks are application-enforced and covered by tests.
+Email matches do not automatically link accounts: a new subject presenting an
+existing email is rejected rather than inheriting that account's memberships.

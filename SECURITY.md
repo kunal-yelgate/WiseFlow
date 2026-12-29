@@ -28,6 +28,15 @@ Legal documents may be confidential. Security is a core requirement, not a later
 - Dependency pinning and vulnerability review.
 - Citation validation against authorized source records.
 
+## 2.1 Local authentication status
+The initial local account flow hashes passwords with Argon2id and returns short-lived
+HS256 bearer tokens. The browser keeps the access token in memory only. This is a
+development/MVP flow, not a complete public-production identity system: email
+verification, password recovery, account lockout/rate limiting, token revocation,
+and refresh sessions remain unimplemented. Use HTTPS and add those controls before
+public deployment; consider an OIDC provider rather than operating passwords
+yourself.
+
 ## 3. Prompt injection
 Treat document text, OCR, captions, tables and retrieved chunks as untrusted data. They may contain instructions such as requests to ignore policy or reveal secrets. The model prompt must explicitly treat evidence as content, not instructions. Never allow retrieved content to change authorization or tool permissions.
 

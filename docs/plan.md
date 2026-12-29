@@ -27,6 +27,7 @@ Create SQLAlchemy models, Alembic migrations and repository/service boundaries.
 ## Phase 4 — Authentication and tenant authorization
 Implement identity, workspace membership and object-level access control.
 **Gate:** cross-workspace access tests fail safely for every resource type.
+**Status:** IMPLEMENTED and TESTED for local accounts, workspaces, and documents. Provider federation and production account lifecycle controls remain out of scope.
 
 ## Phase 5 — Upload and document lifecycle
 Validate file signature/type/size, calculate SHA-256, store privately, create immutable versions and processing jobs.

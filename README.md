@@ -13,6 +13,8 @@ This repository currently contains the monorepo foundation:
 - Infrastructure client factories
 - Alembic migration setup
 - Initial relational catalog models and workspace-scoped persistence service
+- Local email/password registration and HS256 sign-in
+- Workspace membership authorization and protected document APIs
 - Python and frontend test/lint/type-check commands
 
 Document ingestion, retrieval, chat, and evaluation workflows are planned and not implemented yet.
@@ -110,6 +112,21 @@ The relevant variables are:
 | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Object storage credentials |
 | `NEXT_PUBLIC_API_BASE_URL` | Browser-visible API base URL |
 | `DATABASE_URL_UNPOOLED` | Optional direct Neon PostgreSQL URL for migrations or operations that do not need pooling |
+| `AUTH_JWT_SECRET` | Backend-only random secret (at least 32 bytes) used to verify HS256 tokens |
+| `AUTH_JWT_ISSUER` | Expected JWT issuer claim |
+| `AUTH_JWT_AUDIENCE` | Expected JWT audience claim |
+| `AUTH_JWT_ACCESS_TOKEN_MINUTES` | Bearer-token lifetime (default 60 minutes) |
+
+Generate a secret with `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
+The local API issues HS256 tokens using `AUTH_JWT_ISSUER` and `AUTH_JWT_AUDIENCE`;
+keep the signing secret backend-only. Register at `/api/v1/auth/register` and log in
+at `/api/v1/auth/login`. Access tokens are held in browser memory and expire; the
+current UI requires sign-in again after a refresh. External providers using a
+different signing algorithm require a separate verifier integration.
+
+Run `python -m alembic -c backend/api/alembic.ini upgrade head` before starting the
+API on a database that has not applied the Phase 4 migrations. Review the migration
+target and backup policy before changing a shared database.
 
 LLM and embedding configuration:
 
